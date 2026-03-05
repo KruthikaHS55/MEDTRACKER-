@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MedTracker | Secure Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    overflow:hidden;
+    position:relative;
+}
+
+/* Floating Icons Container */
+.floating-icons{
+    position:absolute;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    overflow:hidden;
+    z-index:0;
+}
+
+.floating-icons span{
+    position:absolute;
+    display:block;
+    font-size:30px;
+    opacity:0.15;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp{
+    0%{
+        transform: translateY(100vh) rotate(0deg);
+    }
+    100%{
+        transform: translateY(-120vh) rotate(360deg);
+    }
+}
+
+/* Login Card */
+.card{
+    position:relative;
+    z-index:1;
+    background:rgba(255,255,255,0.95);
+    padding:45px;
+    width:380px;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    text-align:center;
+    backdrop-filter:blur(10px);
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.logo{
+    font-size:40px;
+    margin-bottom:10px;
+}
+
+h2{
+    margin-bottom:25px;
+    color:#0f2027;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin:12px 0;
+    border-radius:10px;
+    border:1px solid #ddd;
+    transition:0.3s;
+}
+
+input:focus{
+    border-color:#2c5364;
+    box-shadow:0 0 8px rgba(44,83,100,0.4);
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:#2c5364;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#203a43;
+    transform:translateY(-2px);
+}
+
+.link{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.link a{
+    text-decoration:none;
+    color:#2c5364;
+    font-weight:bold;
+}
+
+#message{
+    margin-top:15px;
+    color:red;
+    font-weight:500;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Floating Medical Icons -->
+<div class="floating-icons">
+    <span style="left:10%; animation-duration:18s;">💊</span>
+    <span style="left:25%; animation-duration:22s;">🩺</span>
+    <span style="left:40%; animation-duration:20s;">❤️</span>
+    <span style="left:60%; animation-duration:25s;">🏥</span>
+    <span style="left:75%; animation-duration:19s;">💉</span>
+    <span style="left:85%; animation-duration:23s;">🧬</span>
+</div>
+
+<div class="card">
+    <div class="logo">🏥 MedTracker</div>
+    <h2>Secure Login</h2>
+
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+
+    <div id="message"></div>
+
+    <div class="link">
+        Don't have an account? <a href="register.html">Register</a>
+    </div>
+</div>
+
+<script>
+function login(){
+
+    fetch("/api/auth/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            email:document.getElementById("email").value,
+            password:document.getElementById("password").value
+        })
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        if(data.success){
+
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("role", data.role);
+            localStorage.setItem("userId", data.userId);
+
+            if(data.role==="PATIENT")
+                window.location.href="patient-dashboard.html";
+            else if(data.role==="DOCTOR")
+                window.location.href="doctor-dashboard.html";
+            else if(data.role==="PHARMACIST")
+                window.location.href="pharmacist-dashboard.html";
+            else if(data.role==="ADMIN")
+                window.location.href="admin-dashboard.html";
+
+        }else{
+            document.getElementById("message").innerText=data.message;
+        }
+    });
+}
+</script>
+
+</body>
+</html>

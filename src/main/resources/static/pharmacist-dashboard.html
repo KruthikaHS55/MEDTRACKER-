@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MedTracker | Pharmacist Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+
+body{display:flex;background:#f4f7fa;}
+
+.sidebar{
+    width:260px;
+    background:#2c3e50;
+    color:white;
+    height:100vh;
+    padding:30px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar h2{margin-bottom:40px;}
+
+.sidebar button{
+    padding:14px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.1);
+    color:white;
+    cursor:pointer;
+}
+
+.sidebar button:hover{
+    background:rgba(255,255,255,0.25);
+}
+
+.main{flex:1;padding:50px;}
+
+.header{
+    font-size:30px;
+    font-weight:bold;
+    margin-bottom:40px;
+    color:#2c3e50;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+button.action{
+    padding:8px 14px;
+    background:#2c3e50;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button.action:hover{
+    background:#1f2d3a;
+}
+
+.status-approved{color:green;font-weight:bold;}
+.status-dispensed{color:blue;font-weight:bold;}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Pharmacist Panel</h2>
+    <button onclick="loadApproved()">Approved Prescriptions</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div class="header">Prescription Processing</div>
+
+<div id="prescriptionList"></div>
+
+</div>
+
+<script>
+
+if(localStorage.getItem("role") !== "PHARMACIST"){
+    window.location.href="login.html";
+}
+
+// Load approved prescriptions
+function loadApproved(){
+
+    fetch("/api/prescriptions/approved")
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        if(data.length === 0){
+            html = "No approved prescriptions available.";
+        }
+
+        data.forEach(p => {
+
+            html += `
+                <div class="card">
+                    <b>ID:</b> ${p.id} <br>
+                    <b>Patient ID:</b> ${p.patientId} <br>
+                    <b>Medicines:</b> ${p.medicines} <br>
+                    <b>Dosage:</b> ${p.dosage} <br>
+                    <b>Duration:</b> ${p.duration} <br>
+                    <b>Status:</b> 
+                    <span class="status-approved">${p.status}</span>
+                    <br>
+                    <button class="action" onclick="markDispensed(${p.id})">
+                        Mark as Dispensed
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById("prescriptionList").innerHTML = html;
+    });
+}
+
+// Mark as dispensed
+function markDispensed(id){
+
+    fetch("/api/prescriptions/dispense/" + id)
+    .then(res => res.json())
+    .then(() => {
+        alert("Prescription marked as DISPENSED");
+        loadApproved();
+    });
+
+}
+
+function logout(){
+    localStorage.clear();
+    window.location.href="login.html";
+}
+
+// Auto load
+loadApproved();
+
+</script>
+
+</body>
+</html>

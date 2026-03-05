@@ -1,0 +1,508 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+<title>MedTracker | Patient Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f7fb;
+    display:flex;
+}
+
+.sidebar{
+    width:260px;
+    background:#1e3c72;
+    height:100vh;
+    color:white;
+    padding:30px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar h2{
+    margin-bottom:40px;
+}
+
+.sidebar button{
+    padding:15px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.1);
+    color:white;
+    cursor:pointer;
+}
+
+.sidebar button:hover{
+    background:rgba(255,255,255,0.25);
+}
+
+.main{
+    flex:1;
+    padding:50px;
+}
+
+.header{
+    font-size:32px;
+    font-weight:bold;
+    margin-bottom:40px;
+    color:#1e3c72;
+}
+
+.section{
+    margin-top:40px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.notification{
+    background:#d4edda;
+    padding:15px;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Patient Panel</h2>
+    <button onclick="loadPrescriptions()">My Prescriptions</button>
+    <button onclick="loadNotifications()">Notifications</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div class="header">Welcome Back 👋</div>
+
+<div class="section">
+<h3>Prescription Notifications</h3>
+<div id="notifications"></div>
+</div>
+
+<div class="section">
+<h3>My Prescriptions</h3>
+<div id="prescriptionList"></div>
+</div>
+
+</div>
+
+<script>
+
+if(localStorage.getItem("role") !== "PATIENT"){
+    window.location.href="login.html";
+}
+
+
+const patientId = localStorage.getItem("userId");
+
+function loadPrescriptions(){
+
+    fetch("/api/prescriptions/patient/" + patientId)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        if(data.length === 0){
+            html = "No prescriptions found.";
+        }
+
+        data.forEach(p => {
+            html += `
+                <div class="card">
+                    <b>Status:</b> ${p.status} <br>
+                    <b>Medicines:</b> ${p.medicines} <br>
+                    <b>Dosage:</b> ${p.dosage} <br>
+                    <b>Instructions:</b> ${p.instructions}
+                </div>
+            `;
+        });
+
+        document.getElementById("prescriptionList").innerHTML = html;
+    });
+}
+
+function loadNotifications(){
+
+    fetch("/api/prescriptions/patient/" + patientId)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        data.forEach(p => {
+            if(p.status === "APPROVED"){
+                html += `
+                    <div class="notification">
+                        ✅ Prescription Approved <br>
+                        <b>Medicines:</b> ${p.medicines} <br>
+                        <b>Dosage:</b> ${p.dosage}
+                    </div>
+                `;
+            }
+        });
+
+        if(html === ""){
+            html = "No approved prescriptions yet.";
+        }
+
+        document.getElementById("notifications").innerHTML = html;
+    });
+}
+
+loadPrescriptions();
+loadNotifications();
+
+function logout(){
+    localStorage.clear();
+    window.location.href="login.html";
+}
+
+</script>
+
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MedTracker | Patient Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    background:#f4f7fb;
+    display:flex;
+    font-family:'Segoe UI',sans-serif;
+    margin:0;
+}
+
+.sidebar{
+    width:260px;
+    background:#1e3c72;
+    height:100vh;
+    color:white;
+    padding:30px;
+}
+
+.sidebar button{
+    padding:10px;
+    border:none;
+    border-radius:6px;
+    background:white;
+    color:#1e3c72;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.main{
+    flex:1;
+    padding:50px;
+}
+
+.header{
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:10px;
+    color:#1e3c72;
+}
+
+.sub-info{
+    font-size:16px;
+    margin-bottom:30px;
+    color:#555;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.notification{
+    background:#fff;
+    padding:15px;
+    border-left:5px solid #1e3c72;
+    border-radius:8px;
+    margin-bottom:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.05);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    margin-bottom:12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button.action{
+    padding:10px;
+    background:#1e3c72;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.status-pending{ color:orange; font-weight:bold; }
+.status-approved{ color:green; font-weight:bold; }
+.status-dispensed{ color:blue; font-weight:bold; }
+.status-expired{ color:red; font-weight:bold; }
+
+.section-title{
+    margin-top:30px;
+    margin-bottom:15px;
+    font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Patient Panel</h2>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div class="header" id="welcomeText"></div>
+<div class="sub-info" id="patientInfo"></div>
+
+<div class="section-title">🔔 Notifications</div>
+<div id="notificationList"></div>
+
+<div class="section-title">📄 My Prescriptions</div>
+<div id="prescriptionList"></div>
+
+<!-- NEW FEATURE -->
+<div class="section-title">💊 Medication Tracker</div>
+
+<div class="card">
+
+<input id="medicineName" placeholder="Medicine Name">
+
+<select id="reminderType">
+<option value="DAILY">Daily</option>
+<option value="ALTERNATE">Alternate Day</option>
+<option value="CUSTOM">Custom</option>
+</select>
+
+<input type="time" id="reminderTime">
+
+<input id="notes" placeholder="Notes">
+
+<button class="action" onclick="addMedication()">Add Medication</button>
+
+</div>
+
+<div id="medicationList"></div>
+
+</div>
+
+<script>
+
+// 🔒 Role Check
+if(localStorage.getItem("role") !== "PATIENT"){
+    window.location.href="login.html";
+}
+
+const patientId = localStorage.getItem("userId");
+
+// Show Patient ID
+document.getElementById("patientInfo").innerText =
+    "Patient ID: " + patientId;
+
+
+// Load user name
+fetch("/api/users/" + patientId)
+.then(res => res.json())
+.then(user => {
+    document.getElementById("welcomeText").innerText =
+        "Welcome, " + user.fullName + " 👋";
+})
+.catch(()=>{
+    document.getElementById("welcomeText").innerText =
+        "Welcome 👋";
+});
+
+
+// Format Date safely
+function formatDate(dateString){
+    if(!dateString) return "Not Available";
+    const date = new Date(dateString);
+    if(isNaN(date)) return "Not Available";
+
+    return date.toLocaleString("en-IN", {
+        day:"2-digit",
+        month:"short",
+        year:"numeric",
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+}
+
+
+// ==========================
+// LOAD NOTIFICATIONS
+// ==========================
+function loadNotifications(){
+
+    fetch("/api/notifications/" + patientId)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        if(data.length === 0){
+            html = "No notifications yet.";
+        }
+
+        data.forEach(n => {
+            html += `
+                <div class="notification">
+                    ${n.message} <br>
+                    <small>${formatDate(n.createdAt)}</small>
+                </div>
+            `;
+        });
+
+        document.getElementById("notificationList").innerHTML = html;
+    });
+}
+
+
+// ==========================
+// LOAD PRESCRIPTIONS
+// ==========================
+function loadPrescriptions(){
+
+    fetch("/api/prescriptions/patient/" + patientId)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        if(data.length === 0){
+            html = "No prescriptions found.";
+        }
+
+        data.forEach(p => {
+
+            let statusClass="";
+            if(p.status==="PENDING") statusClass="status-pending";
+            if(p.status==="APPROVED") statusClass="status-approved";
+            if(p.status==="DISPENSED") statusClass="status-dispensed";
+            if(p.status==="EXPIRED") statusClass="status-expired";
+
+            html += `
+                <div class="card">
+                    <b>Status:</b> <span class="${statusClass}">${p.status}</span><br>
+                    <b>Medicines:</b> ${p.medicines}<br>
+                    <b>Dosage:</b> ${p.dosage}<br>
+                    <b>Instructions:</b> ${p.instructions}<br>
+                    <b>Expiry:</b> ${formatDate(p.expiryDate)}
+                </div>
+            `;
+        });
+
+        document.getElementById("prescriptionList").innerHTML = html;
+    });
+}
+
+
+// ==========================
+// ADD MEDICATION
+// ==========================
+function addMedication(){
+
+fetch("/api/medications/add",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+patientId:patientId,
+medicineName:document.getElementById("medicineName").value,
+reminderType:document.getElementById("reminderType").value,
+reminderTime:document.getElementById("reminderTime").value,
+notes:document.getElementById("notes").value
+})
+})
+.then(res=>res.json())
+.then(()=>{
+alert("Medication Added");
+loadMedications();
+});
+
+}
+
+
+// ==========================
+// LOAD MEDICATIONS
+// ==========================
+function loadMedications(){
+
+fetch("/api/medications/patient/" + patientId)
+.then(res=>res.json())
+.then(data=>{
+
+let html="";
+
+data.forEach(m=>{
+
+html+=`
+<div class="card">
+<b>Medicine:</b> ${m.medicineName}<br>
+<b>Reminder:</b> ${m.reminderType}<br>
+<b>Time:</b> ${m.reminderTime}<br>
+<b>Notes:</b> ${m.notes}
+</div>
+`;
+
+});
+
+document.getElementById("medicationList").innerHTML=html;
+
+});
+
+}
+
+loadNotifications();
+loadPrescriptions();
+loadMedications();
+
+function logout(){
+    localStorage.clear();
+    window.location.href="login.html";
+}
+
+</script>
+
+</body>
+</html>

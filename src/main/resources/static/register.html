@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MedTracker | Create Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#134e5e,#71b280);
+}
+
+.card{
+    background:rgba(255,255,255,0.95);
+    padding:50px;
+    width:420px;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    text-align:center;
+    animation: fadeIn 1.2s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.logo{
+    font-size:32px;
+    margin-bottom:10px;
+    font-weight:bold;
+    color:#134e5e;
+}
+
+h2{
+    margin-bottom:25px;
+    color:#134e5e;
+}
+
+input, select{
+    width:100%;
+    padding:14px;
+    margin:12px 0;
+    border-radius:10px;
+    border:1px solid #ddd;
+    transition:0.3s;
+}
+
+input:focus, select:focus{
+    border-color:#134e5e;
+    box-shadow:0 0 8px rgba(19,78,94,0.4);
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:#134e5e;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#0f3d48;
+    transform:translateY(-2px);
+}
+
+.link{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.link a{
+    text-decoration:none;
+    color:#134e5e;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="logo">MedTracker</div>
+    <h2>Create Account</h2>
+
+    <input type="text" id="fullName" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <select id="role">
+        <option value="PATIENT">Patient</option>
+        <option value="DOCTOR">Doctor</option>
+        <option value="PHARMACIST">Pharmacist</option>
+        <option value="ADMIN">Admin</option>
+    </select>
+
+    <button onclick="register()">Register</button>
+
+    <div class="link">
+        Already have an account? <a href="login.html">Login</a>
+    </div>
+</div>
+
+<script>
+function register() {
+    fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            fullName: document.getElementById("fullName").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            role: document.getElementById("role").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        window.location.href = "login.html";
+    })
+    .catch(() => alert("Error"));
+}
+</script>
+
+</body>
+</html>

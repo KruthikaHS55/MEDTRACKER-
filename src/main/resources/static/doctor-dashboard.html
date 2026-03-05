@@ -1,0 +1,497 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<title>MedTracker | Doctor Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    display:flex;
+    background:#f5f8fc;
+}
+
+.sidebar{
+    width:260px;
+    background:#0f2027;
+    color:white;
+    height:100vh;
+    padding:30px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar h2{
+    margin-bottom:40px;
+}
+
+.sidebar button{
+    padding:14px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.1);
+    color:white;
+    cursor:pointer;
+}
+
+.sidebar button:hover{
+    background:rgba(255,255,255,0.25);
+}
+
+.main{
+    flex:1;
+    padding:50px;
+}
+
+.header{
+    font-size:30px;
+    font-weight:bold;
+    margin-bottom:40px;
+    color:#0f2027;
+}
+
+.section{
+    margin-top:40px;
+}
+
+.section h3{
+    margin-bottom:20px;
+}
+
+input, textarea{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button.action{
+    padding:12px 18px;
+    background:#0f2027;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button.action:hover{
+    background:#1c3b47;
+}
+
+.message{
+    margin-top:15px;
+    font-weight:500;
+}
+
+.success{ color:green; }
+.error{ color:red; }
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Doctor Panel</h2>
+    <button onclick="location.reload()">Overview</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div class="header">Doctor Dashboard</div>
+
+<div class="section">
+<h3>Issue Prescription</h3>
+
+<input type="number" id="patientId" placeholder="Enter Patient ID">
+<input type="text" id="medicines" placeholder="Medicines (comma separated)">
+<input type="text" id="dosage" placeholder="Dosage (e.g. 1 tablet twice daily)">
+<input type="text" id="duration" placeholder="Duration (e.g. 5 days)">
+<textarea id="instructions" placeholder="Special Instructions"></textarea>
+
+<button class="action" onclick="createPrescription()">Submit Prescription</button>
+
+<div class="message" id="prescriptionMessage"></div>
+
+</div>
+
+</div>
+
+<script>
+
+if(localStorage.getItem("role") !== "DOCTOR"){
+    window.location.href="login.html";
+}
+
+function createPrescription(){
+
+    const msg = document.getElementById("prescriptionMessage");
+    msg.innerText = "";
+    msg.className = "message";
+
+    const patientId = document.getElementById("patientId").value;
+
+    if(!patientId){
+        msg.innerText = "Please enter patient ID.";
+        msg.classList.add("error");
+        return;
+    }
+
+    const formData = new URLSearchParams();
+    formData.append("doctorId", 1);
+    formData.append("patientId", patientId);
+    formData.append("medicines", document.getElementById("medicines").value);
+    formData.append("dosage", document.getElementById("dosage").value);
+    formData.append("duration", document.getElementById("duration").value);   // ✅ FIXED
+    formData.append("instructions", document.getElementById("instructions").value);
+
+    fetch("/api/prescriptions/create",{
+        method:"POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        msg.innerText = "Prescription Created Successfully!";
+        msg.classList.add("success");
+
+        document.getElementById("patientId").value = "";
+        document.getElementById("medicines").value = "";
+        document.getElementById("dosage").value = "";
+        document.getElementById("duration").value = "";
+        document.getElementById("instructions").value = "";
+
+    })
+    .catch(() => {
+        msg.innerText = "Error creating prescription.";
+        msg.classList.add("error");
+    });
+
+}
+
+function logout(){
+    localStorage.clear();
+    window.location.href="login.html";
+}
+
+</script>
+
+</body>
+</html>
+
+
+ -->
+
+
+
+
+ 
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MedTracker | Doctor Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    display:flex;
+    background:#f5f8fc;
+}
+
+.sidebar{
+    width:250px;
+    background:#0f2027;
+    color:white;
+    height:100vh;
+    padding:30px;
+}
+
+.sidebar h2{
+    margin-bottom:30px;
+}
+
+.sidebar button{
+    padding:10px;
+    width:100%;
+    border:none;
+    border-radius:6px;
+    background:#1c3b47;
+    color:white;
+    cursor:pointer;
+}
+
+.main{
+    flex:1;
+    padding:40px;
+}
+
+.header{
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:30px;
+}
+
+.section{
+    margin-bottom:40px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button.action{
+    padding:8px 14px;
+    background:#0f2027;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin-right:8px;
+}
+
+button.action:hover{
+    background:#1c3b47;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.status-pending{ color:orange; font-weight:bold; }
+.status-approved{ color:green; font-weight:bold; }
+.status-dispensed{ color:blue; font-weight:bold; }
+
+.success-msg{
+    color:green;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Doctor Panel</h2>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div class="header">Doctor Dashboard</div>
+
+<!-- ================= ISSUE / UPDATE FORM ================= -->
+<div class="section">
+<h3 id="formTitle">Issue Prescription</h3>
+
+<!-- 🔽 ONLY CHANGE: Patient dropdown instead of input -->
+<select id="patientId">
+    <option value="">Select Patient</option>
+</select>
+
+<input type="text" id="medicines" placeholder="Medicines">
+<input type="text" id="dosage" placeholder="Dosage">
+<input type="text" id="duration" placeholder="Duration">
+<textarea id="instructions" placeholder="Instructions"></textarea>
+
+<button class="action" id="submitBtn" onclick="submitPrescription()">Submit Prescription</button>
+<div id="successMessage" class="success-msg"></div>
+
+</div>
+
+<!-- ================= LIST ================= -->
+<div class="section">
+<h3>My Sent Prescriptions</h3>
+<div id="prescriptionList"></div>
+</div>
+
+</div>
+
+<script>
+
+if(localStorage.getItem("role") !== "DOCTOR"){
+    window.location.href="login.html";
+}
+
+const doctorId = localStorage.getItem("userId");
+
+let updateMode = false;
+let updateId = null;
+
+
+// 🔽 NEW FUNCTION (Loads only PATIENT users)
+function loadPatients(){
+
+    fetch("/api/users")
+    .then(res=>res.json())
+    .then(data=>{
+
+        const dropdown = document.getElementById("patientId");
+        dropdown.innerHTML = `<option value="">Select Patient</option>`;
+
+        data.forEach(user=>{
+            if(user.role === "PATIENT"){
+                dropdown.innerHTML +=
+                    `<option value="${user.id}">
+                        ${user.id} - ${user.fullName}
+                     </option>`;
+            }
+        });
+    });
+}
+
+
+function formatDate(dateString){
+    const date = new Date(dateString);
+    return date.toLocaleString("en-IN", {
+        day:"2-digit",
+        month:"short",
+        year:"numeric",
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+}
+
+// CREATE OR UPDATE
+function submitPrescription(){
+
+    const formData = new URLSearchParams();
+    formData.append("doctorId", doctorId);
+    formData.append("patientId", document.getElementById("patientId").value);
+    formData.append("medicines", document.getElementById("medicines").value);
+    formData.append("dosage", document.getElementById("dosage").value);
+    formData.append("duration", document.getElementById("duration").value);
+    formData.append("instructions", document.getElementById("instructions").value);
+
+    if(updateMode){
+
+        fetch("/api/prescriptions/update/" + updateId,{
+            method:"POST",
+            headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+            body:formData
+        })
+        .then(res=>res.json())
+        .then(()=>{
+            document.getElementById("successMessage").innerText="Prescription Updated Successfully!";
+            resetForm();
+            loadMyPrescriptions();
+        });
+
+    }else{
+
+        fetch("/api/prescriptions/create",{
+            method:"POST",
+            headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+            body:formData
+        })
+        .then(res=>res.json())
+        .then(()=>{
+            document.getElementById("successMessage").innerText="Prescription Created Successfully!";
+            resetForm();
+            loadMyPrescriptions();
+        });
+    }
+}
+
+// FILL FORM FOR UPDATE
+function editPrescription(p){
+
+    updateMode = true;
+    updateId = p.id;
+
+    document.getElementById("formTitle").innerText="Update Prescription";
+    document.getElementById("submitBtn").innerText="Update Prescription";
+
+    document.getElementById("patientId").value=p.patientId;
+    document.getElementById("medicines").value=p.medicines;
+    document.getElementById("dosage").value=p.dosage;
+    document.getElementById("duration").value=p.duration;
+    document.getElementById("instructions").value=p.instructions;
+}
+
+// RESET FORM
+function resetForm(){
+    updateMode = false;
+    updateId = null;
+
+    document.getElementById("formTitle").innerText="Issue Prescription";
+    document.getElementById("submitBtn").innerText="Submit Prescription";
+
+    document.getElementById("patientId").value="";
+    document.getElementById("medicines").value="";
+    document.getElementById("dosage").value="";
+    document.getElementById("duration").value="";
+    document.getElementById("instructions").value="";
+}
+
+// LOAD
+function loadMyPrescriptions(){
+
+    fetch("/api/prescriptions/doctor/" + doctorId)
+    .then(res=>res.json())
+    .then(data=>{
+
+        let html="";
+
+        data.forEach(p=>{
+
+            let statusClass="";
+            if(p.status==="PENDING") statusClass="status-pending";
+            if(p.status==="APPROVED") statusClass="status-approved";
+            if(p.status==="DISPENSED") statusClass="status-dispensed";
+
+            html+=`
+                <div class="card">
+                    <b>ID:</b> ${p.id} <br>
+                    <b>Patient ID:</b> ${p.patientId} <br>
+                    <b>Medicines:</b> ${p.medicines} <br>
+                    <b>Status:</b> <span class="${statusClass}">${p.status}</span> <br><br>
+
+                    <button class="action" onclick='editPrescription(${JSON.stringify(p)})'>Update</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("prescriptionList").innerHTML=html;
+    });
+}
+
+function logout(){
+    localStorage.clear();
+    window.location.href="login.html";
+}
+
+
+// 🔥 IMPORTANT: load patients also
+loadPatients();
+loadMyPrescriptions();
+
+</script>
+
+</body>
+</html>
